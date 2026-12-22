@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Mini Notes — Catatan kecil, setiap hari.</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m16 3 5 5-12 12-6 1 1-6Z M13 6l5 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Langsung ke catatan</a>
+  <div class="layout">
+    <aside class="sidebar glass" aria-label="Menu utama">
+      <a class="brand" href="/" aria-label="Mini Notes beranda"><span class="brand-mark">m<span>n</span></span><span>mini notes<span class="brand-caption">a space for your thoughts</span></span></a>
+      <div class="nav-label">RUANG KAMU</div>
+      <nav class="navigation">
+        <a href="/" class="nav-item {{if not .Query}}active{{end}}"><svg class="icon"><use href="#home"/></svg>Beranda<span class="nav-dot"></span></a>
+        <a href="/#search" class="nav-item {{if .Query}}active{{end}}"><svg class="icon"><use href="#search"/></svg>Cari catatan</a>
+        <a href="/#compose" class="nav-item"><svg class="icon"><use href="#pen"/></svg>Tulis sesuatu</a>
+      </nav>
+      <a class="button sidebar-post" href="/#compose"><svg class="icon"><use href="#pen"/></svg>Tulis catatan</a>
+      <div class="sidebar-bottom"><span class="little-line"></span><p>Tidak semua pikiran<br>harus jadi cerita panjang.</p><span class="small-print">Satu catatan, satu momen.</span></div>
+    </aside>
+
+    <main id="main" class="main-panel glass">
+      <header class="page-heading"><div><span class="eyebrow">RUANG CATATAN</span><h1>Mini Notes<span class="heading-dot">.</span></h1></div><span class="public-pill"><span></span>Terbuka untuk semua</span></header>
+      <section class="profile" aria-label="Tentang Mini Notes">
+        <div class="cover"><div class="cover-orbit orbit-one"></div><div class="cover-orbit orbit-two"></div><span class="cover-label">COLLECT THE LITTLE THINGS</span><p>Catatan kecil,<br><em>setiap hari.</em></p><span class="cover-asterisk">✳</span></div>
+        <div class="profile-info"><div class="profile-avatar" aria-hidden="true">mn<span>✳</span></div><span class="profile-tag">IDE · CERITA · PENGINGAT</span><h2>Tempat pikiran singgah.</h2><p>Tulis yang terlintas. Simpan momen lewat kata.</p></div>
+      </section>
+
+      {{if .Message}}<div class="notice success" role="status">{{.Message}}</div>{{end}}
+      {{if .Error}}<div class="notice error" role="alert">{{.Error}}</div>{{end}}
+      <section id="compose" class="composer" aria-labelledby="compose-title">
+        <div class="avatar compose-avatar" aria-hidden="true">+</div>
+        <form action="/notes" method="post" class="note-form">
+          <h2 id="compose-title">Apa yang terlintas hari ini?</h2>
+          <label class="sr-only" for="author">Nama penulis</label>
+          <input id="author" name="author" class="author-input" placeholder="Nama kamu" required maxlength="40" autocomplete="nickname" value="{{.Author}}">
+          <label class="sr-only" for="content">Isi catatan</label>
+          <textarea id="content" name="content" placeholder="Ide kecil, cerita singkat, atau sekadar pengingat…" required rows="3">{{.Content}}</textarea>
+          <div class="compose-bottom"><span class="compose-hint"><svg class="icon"><use href="#spark"/></svg>Sedikit kata, banyak makna.</span><div class="post-controls"><output id="character-count" for="content" class="character-count">0 / 280</output><button class="button" type="submit">Posting<svg class="icon"><use href="#arrow"/></svg></button></div></div>
+          <p id="content-help" class="field-help">Maksimal 280 karakter. Catatan dapat dibaca semua orang.</p>
+        </form>
+      </section>
+      <section class="feed" aria-labelledby="feed-title">
+        <div class="feed-heading"><h2 id="feed-title">{{if .Query}}Hasil pencarian{{else}}Catatan terbaru{{end}}</h2><span>{{len .Notes}} catatan{{if .Query}} ditemukan{{end}}</span></div>
+        {{if .Query}}<div class="search-summary">Untuk “{{.Query}}”<a href="/">Hapus pencarian</a></div>{{end}}
+        {{range .Notes}}
+        <article class="note-card"><div class="avatar note-avatar" aria-hidden="true">{{.Initial}}</div><div class="note-body"><header class="note-meta"><h3>{{.Author}}</h3><span class="meta-dot">·</span><time datetime="{{.DateTime}}">{{.DisplayTime}}</time><span class="note-number">#{{.ID}}</span></header><p class="note-content">{{.Content}}</p><footer class="note-footer"><span class="note-footer-line"></span>sebuah catatan kecil</footer></div></article>
+        {{else}}
+        <div class="empty-state"><svg class="icon"><use href="#pen"/></svg><h3>{{if .Query}}Belum ada yang cocok.{{else}}Ruang ini menunggu ceritamu.{{end}}</h3><p>{{if .Query}}Coba kata lain atau kembali ke semua catatan.{{else}}Mulai dengan satu pikiran kecil hari ini.{{end}}</p><a href="{{if .Query}}/{{else}}#compose{{end}}">{{if .Query}}Lihat semua catatan{{else}}Tulis catatan pertama{{end}}</a></div>
+        {{end}}
+        <div class="feed-end"><span></span>Kamu sudah sampai di sini.<span></span></div>
+      </section>
+    </main>
+
+    <aside class="right-column" aria-label="Pencarian dan informasi">
+      <form id="search" action="/" method="get" class="search-form glass" role="search"><label class="sr-only" for="query">Cari isi catatan</label><svg class="icon"><use href="#search"/></svg><input id="query" name="q" placeholder="Cari catatan…" maxlength="100" value="{{.Query}}"><button type="submit" aria-label="Cari"><svg class="icon"><use href="#arrow"/></svg></button></form>
+      <section class="about-card glass"><span class="eyebrow">TENTANG RUANG INI</span><h2>Pikiranmu punya<br>tempat di sini<span>.</span></h2><p>Tidak perlu sempurna. Sebuah ide, hal yang kamu pelajari, atau momen yang ingin diingat.</p><div class="about-divider"></div><div class="about-feature"><span>01</span><p><strong>Tulis singkat</strong>Hingga 280 karakter.</p></div><div class="about-feature"><span>02</span><p><strong>Temukan lagi</strong>Cari lewat kata yang kamu ingat.</p></div><a href="/#compose" class="text-link">Mulai menulis<svg class="icon"><use href="#arrow"/></svg></a></section>
+      <section class="prompt-card glass"><svg class="icon"><use href="#spark"/></svg><span class="eyebrow">IDE UNTUK HARI INI</span><p>Satu hal kecil apa yang membuat harimu lebih baik?</p><a href="/#compose">Jadikan catatan<svg class="icon"><use href="#arrow"/></svg></a></section>
+      <footer class="site-footer">mini notes © 2026<br><span>Catatan publik. Tanpa akun.</span></footer>
+    </aside>
+  </div>
+</body>
+</html>
